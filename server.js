@@ -15,7 +15,7 @@ const app = express();
 app.set("trust proxy", true);
 app.use(express.json({ limit: "2mb" }));
 app.use((req, res, next) => { console.log(req.method, req.url); next(); });
-app.use(express.static("public", {
+app.use(express.static(__dirname, {
   setHeaders: (res, p) => {
     if (p.endsWith(".html")) res.setHeader("Cache-Control", "no-cache");
     else res.setHeader("Cache-Control", "public, max-age=604800");
@@ -214,7 +214,7 @@ app.get("/o/:id", (req, res) => {
   res.end(body);
 });
 
-app.get("/admin", (req, res) => res.sendFile(path.join(__dirname, "public/admin.html")));
+app.get("/admin", (req, res) => res.sendFile(path.join(__dirname, "admin.html")));
 
 app.get("/api/stats", (req, res) => {
   const n = fs.readdirSync(DATA).filter((f) => f.endsWith(".lua")).length;
