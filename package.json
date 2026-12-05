@@ -1,12 +1,12 @@
 {
   "name": "destroya-hub",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "private": true,
   "main": "server.js",
   "scripts": { "start": "node server.js" },
   "engines": { "node": ">=18" },
   "dependencies": {
     "express": "^4.19.2",
-    "luamin": "^1.0.5"
+    "luamin": "1.0.4"
   }
 }
