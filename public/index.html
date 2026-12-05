@@ -97,3 +97,261 @@ section{max-width:1100px;margin:auto;padding:0 20px 90px}
     <span class="live"><b></b>operativo</span>
   </div>
 </header>
+<main id="top">
+  <div class="hero">
+    <span class="tag"><b></b>hub privado · acceso restringido</span>
+    <h1>Scripts que no<br><em>se filtran solos.</em></h1>
+    <p class="sub">Cada enlace se ve como una página inerte en el navegador y entrega el código únicamente dentro de un executor. Sin copiar, sin regalar.</p>
+    <div class="cta">
+      <a class="btn solid" href="https://discord.gg/TZn6BdUgj" target="_blank" rel="noopener">Entrar al Discord</a>
+      <button class="btn ghost" data-go="pastes">Panel de pastes</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="s-count">—</b><span>pastes</span></div>
+      <div class="stat"><b id="s-size">—</b><span>usado</span></div>
+      <div class="stat"><b id="s-cap">—</b><span>límite</span></div>
+    </div>
+  </div>
+
+  <section class="reveal">
+    <div class="head"><h2>Protección</h2><span>cómo funciona</span></div>
+    <div class="grid">
+      <div class="card"><div class="ico">◈</div><h3>Detección por cabeceras</h3><p>El servidor puntúa accept, sec-fetch y user-agent. Un navegador recibe la tarjeta; Delta recibe el Lua.</p></div>
+      <div class="card"><div class="ico">⌘</div><h3>Ofuscado en origen</h3><p>Cada paste se minifica y se empaqueta en hexadecimal antes de tocar el disco. Nunca se guarda el original.</p></div>
+      <div class="card"><div class="ico">◎</div><h3>Revisión antes de subir</h3><p>Analizador propio de bloques, nil indexing, bucles sin yield y coherencia con el propósito del script.</p></div>
+      <div class="card"><div class="ico">⌁</div><h3>Límite de almacenamiento</h3><p>512 KB por archivo, tope global y contador en vivo para que el disco nunca reviente.</p></div>
+    </div>
+  </section>
+
+  <section id="pastes" class="reveal">
+    <div class="head"><h2>Pastes</h2><span>requiere clave</span></div>
+
+    <div id="lock">
+      <div class="card" style="text-align:center;padding:44px 24px">
+        <div class="ico" style="margin:0 auto 16px">⌂</div>
+        <h3 style="font-size:16px;margin-bottom:8px">Sección bloqueada</h3>
+        <p style="max-width:330px;margin:0 auto 22px">Introduce la clave para listar, crear y eliminar enlaces.</p>
+        <form id="keyform" style="display:flex;gap:8px;max-width:340px;margin:auto;flex-wrap:wrap">
+          <input id="keyin" type="password" placeholder="Clave de acceso" autocomplete="current-password"
+            style="flex:1;min-width:150px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--txt);font-size:13px;outline:none">
+          <button class="btn solid" type="submit">Abrir</button>
+        </form>
+        <p id="keyerr" style="color:var(--acc);font-size:12px;margin-top:12px;min-height:16px"></p>
+      </div>
+    </div>
+
+    <div id="panel" hidden>
+      <div class="grid" style="grid-template-columns:1fr;margin-bottom:12px">
+        <div class="card">
+          <h3 style="margin-bottom:14px">Nuevo paste</h3>
+          <input id="pname" placeholder="Título (opcional)" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--txt);font-size:13px;outline:none;margin-bottom:10px">
+          <div id="drop" style="border:1px dashed rgba(255,255,255,.18);border-radius:14px;padding:20px;text-align:center;font-size:12.5px;color:var(--dim);transition:.25s;margin-bottom:10px">
+            Arrastra un .lua aquí o toca para elegirlo
+            <input id="file" type="file" accept=".lua,.txt" hidden>
+          </div>
+          <textarea id="code" spellcheck="false" placeholder="-- pega el Lua aquí"
+            style="width:100%;min-height:180px;padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.4);color:#cfd4e2;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.6;outline:none;resize:vertical"></textarea>
+          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+            <button class="btn solid" id="submit">Generar enlace</button>
+            <button class="btn ghost" id="analyze">Analizar</button>
+            <span id="pmsg" style="align-self:center;font-size:12px;color:var(--dim)"></span>
+          </div>
+          <div id="out" hidden style="margin-top:14px;padding:14px;border-radius:12px;background:rgba(51,214,159,.07);border:1px solid rgba(51,214,159,.25)">
+            <p style="font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--ok);margin-bottom:10px">enlaces generados</p>
+            <div id="outbody" style="display:grid;gap:8px"></div>
+          </div>
+        </div>
+
+        <div class="card" id="report" hidden>
+          <h3 style="margin-bottom:12px">Informe</h3>
+          <div id="repbody" style="font-size:12.5px;line-height:1.65;color:var(--dim);display:grid;gap:8px"></div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap">
+            <h3 style="margin:0">Listado</h3>
+            <input id="search" placeholder="Filtrar…" style="margin-left:auto;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--txt);font-size:12px;outline:none">
+          </div>
+          <div id="list" style="display:grid;gap:8px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer style="border-top:1px solid var(--line);padding:30px 20px;text-align:center;font-size:11px;color:#5d6275;letter-spacing:.12em;text-transform:uppercase">
+  Destroya Hub · uso bajo tu responsabilidad
+</footer>
+
+<script>
+const KEY = 'DestroyaKey';
+const $ = (s) => document.querySelector(s);
+const H = () => ({ 'content-type': 'application/json', 'x-key': sessionStorage.getItem('dk') || '' });
+const kb = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : (n / 1024).toFixed(0) + ' KB';
+
+document.querySelectorAll('[data-go]').forEach(b =>
+  b.onclick = () => $('#pastes').scrollIntoView({ behavior: 'smooth' }));
+
+const io = new IntersectionObserver((es) => es.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+}), { threshold: .15 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+async function stats() {
+  try {
+    const r = await fetch('/api/stats', { headers: H() });
+    if (!r.ok) return;
+    const j = await r.json();
+    $('#s-count').textContent = j.count;
+    $('#s-size').textContent = kb(j.bytes);
+    $('#s-cap').textContent = kb(j.cap);
+  } catch (e) {}
+}
+
+function unlock() {
+  $('#lock').hidden = true;
+  $('#panel').hidden = false;
+  load();
+}
+if (sessionStorage.getItem('dk') === KEY) unlock();
+
+$('#keyform').onsubmit = (e) => {
+  e.preventDefault();
+  if ($('#keyin').value === KEY) {
+    sessionStorage.setItem('dk', KEY);
+    $('#keyerr').textContent = '';
+    unlock();
+  } else {
+    $('#keyerr').textContent = 'Clave incorrecta.';
+  }
+};
+
+$('#drop').onclick = () => $('#file').click();
+$('#file').onchange = (e) => {
+  const f = e.target.files[0];
+  if (f) f.text().then(t => { $('#code').value = t; $('#pname').value = f.name.replace(/\.\w+$/, ''); });
+};
+['dragenter', 'dragover'].forEach(ev => $('#drop').addEventListener(ev, e => {
+  e.preventDefault(); $('#drop').style.borderColor = 'var(--acc)';
+}));
+['dragleave', 'drop'].forEach(ev => $('#drop').addEventListener(ev, e => {
+  e.preventDefault(); $('#drop').style.borderColor = '';
+}));
+$('#drop').addEventListener('drop', e => {
+  const f = e.dataTransfer.files[0];
+  if (f) f.text().then(t => { $('#code').value = t; $('#pname').value = f.name.replace(/\.\w+$/, ''); });
+});
+
+function linkRow(label, url) {
+  const d = document.createElement('div');
+  d.style.cssText = 'display:flex;gap:8px;align-items:center;font-size:11.5px';
+  const a = document.createElement('a');
+  a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = url;
+  a.style.cssText = 'flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#9aa0b5';
+  const b = document.createElement('button');
+  b.textContent = 'Copiar';
+  b.style.cssText = 'padding:5px 10px;border-radius:8px;border:1px solid var(--line);font-size:11px';
+  b.onclick = () => { navigator.clipboard.writeText(url); b.textContent = 'Copiado'; setTimeout(() => b.textContent = 'Copiar', 1200); };
+  d.append(document.createTextNode(label), a, b);
+  return d;
+}
+
+$('#submit').onclick = async () => {
+  const code = $('#code').value;
+  if (!code.trim()) return ($('#pmsg').textContent = 'vacío');
+  $('#pmsg').textContent = 'empaquetando…';
+  const r = await fetch('/api/paste', { method: 'POST', headers: H(), body: JSON.stringify({ code, name: $('#pname').value }) });
+  const j = await r.json();
+  if (!r.ok) return ($('#pmsg').textContent = j.error || 'error');
+  $('#pmsg').textContent = 'listo';
+  $('#out').hidden = false;
+  $('#outbody').innerHTML = '';
+  $('#outbody').append(linkRow('Ver', j.r), linkRow('Raw', j.o));
+  $('#code').value = ''; $('#pname').value = '';
+  load(); stats();
+};
+
+$('#analyze').onclick = async () => {
+  const code = $('#code').value;
+  if (!code.trim()) return ($('#pmsg').textContent = 'vacío');
+  $('#pmsg').textContent = 'analizando…';
+  $('#report').hidden = false;
+  $('#repbody').innerHTML = '<p>Procesando…</p>';
+  const r = await fetch('/api/analyze', { method: 'POST', headers: H(), body: JSON.stringify({ code }) });
+  $('#pmsg').textContent = '';
+  if (!r.ok) { $('#repbody').innerHTML = '<p>No se pudo analizar.</p>'; return; }
+  render(await r.json());
+};
+
+function render(d) {
+  const box = $('#repbody');
+  box.innerHTML = '';
+  const col = { GRAVE: '#ff3355', ALTO: '#ff8a3d', MEDIO: '#e8c04a', BAJO: '#7d8497' };
+  const add = (t, c, sub) => {
+    const el = document.createElement('div');
+    el.style.cssText = 'padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.03);border-left:2px solid ' + c;
+    el.innerHTML = '<div style="color:' + c + ';font-size:12px;font-weight:650">' + t + '</div>' +
+      (sub ? '<div style="font-size:11.5px;margin-top:4px">' + sub + '</div>' : '');
+    box.append(el);
+  };
+
+  const s = d.static || {};
+  const h = s.health ?? 0;
+  const hc = h > 75 ? '#33d69f' : h > 45 ? '#e8c04a' : '#ff3355';
+  const head = document.createElement('div');
+  head.innerHTML =
+    '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#8b90a3">' +
+    '<span>Salud del script</span><b style="color:' + hc + '">' + h + '/100</b></div>' +
+    '<div class="meter"><i style="background:' + hc + '"></i></div>' +
+    '<div style="font-size:11px;color:#5d6275">Propósito: ' + (s.purpose || []).join(', ') +
+    ' · ' + (s.counts?.GRAVE || 0) + ' graves, ' + (s.counts?.ALTO || 0) + ' altos</div>';
+  box.append(head);
+  requestAnimationFrame(() => { head.querySelector('i').style.width = h + '%'; });
+
+  (s.findings || []).forEach(f => add('L' + f.line + ' · ' + f.title, col[f.severity] || '#7d8497', f.why + ' → ' + f.fix));
+  (s.perf || []).forEach(p => add('L' + p.line + ' · ' + p.title, '#e8c04a', 'impacto ' + p.impact));
+
+  if (d.ai) {
+    add('IA: ' + (d.ai.summary || ''), '#33d69f');
+    (d.ai.findings || []).forEach(f => add('L' + f.line + ' · ' + f.title, col[f.severity] || '#7d8497', f.why + ' → ' + f.fix));
+    (d.ai.perf || []).forEach(p => add('L' + p.line + ' · ' + p.title, '#e8c04a', 'impacto ' + p.impact));
+  } else {
+    add('La IA no respondió. Solo se muestra el análisis local.', '#7d8497');
+  }
+}
+
+async function load() {
+  const r = await fetch('/api/pastes', { headers: H() });
+  if (!r.ok) return;
+  const j = await r.json();
+  const q = $('#search').value.toLowerCase();
+  const box = $('#list');
+  box.innerHTML = '';
+  j.list.filter(p => !q || p.name.toLowerCase().includes(q) || p.id.includes(q)).forEach(p => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--line)';
+    const t = document.createElement('div');
+    t.style.cssText = 'flex:1;min-width:0';
+    t.innerHTML = '<div style="font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
+      p.name.replace(/</g, '&lt;') + '</div><div style="font-size:10.5px;color:#5d6275">' +
+      p.id + ' · ' + kb(p.size) + '</div>';
+    const c = document.createElement('button');
+    c.textContent = 'Ver'; c.style.cssText = 'padding:5px 10px;border-radius:8px;border:1px solid var(--line);font-size:11px';
+    c.onclick = () => window.open(p.r, '_blank');
+    const d = document.createElement('button');
+    d.textContent = '×'; d.style.cssText = 'padding:5px 10px;border-radius:8px;border:1px solid rgba(255,51,85,.3);color:var(--acc);font-size:12px';
+    d.onclick = async () => {
+      if (!confirm('¿Eliminar ' + p.id + '?')) return;
+      await fetch('/api/paste/' + p.id, { method: 'DELETE', headers: H() });
+      load(); stats();
+    };
+    row.append(t, c, d);
+    box.append(row);
+  });
+  if (!j.list.length) box.innerHTML = '<p style="font-size:12px;color:#5d6275">Todavía no hay enlaces.</p>';
+}
+$('#search').oninput = () => load();
+stats();
+</script>
+</body>
+</html>
