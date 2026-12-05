@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Destroya</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --cyan:#63d2ff;--blue:#2f7fd8;--ink:#e8f2ff;--dim:#a7bdd6;
+    --glass:rgba(6,13,24,.58);--line:rgba(120,190,255,.22);
+    --grave:#ff5d5d;--mid:#ffb84d;--low:#6ee7a8;
+  }
+  body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 ui-sans-serif,system-ui,sans-serif;background:#04070d}
+  body::before{content:"";position:fixed;inset:-6%;z-index:-2;
+    background:url("https://i.ibb.co/Sw1m5whW/Screenshot-20261201-233529-2.jpg") center/cover no-repeat;
+    animation:pan 26s ease-in-out infinite alternate}
+  body::after{content:"";position:fixed;inset:0;z-index:-1;
+    background:radial-gradient(120% 60% at 50% 0%,rgba(60,140,220,.18),transparent 62%),
+    linear-gradient(180deg,rgba(3,7,14,.34),rgba(3,6,12,.7) 55%,rgba(3,6,12,.9))}
+  @keyframes pan{from{transform:scale(1) translate(0,0)}to{transform:scale(1.12) translate(-2%,-1%)}}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .wrap{max-width:700px;margin:0 auto;padding:22px 14px 70px;animation:rise .5s ease both}
+  .brand{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.42em;
+    text-transform:uppercase;color:var(--dim);margin-bottom:14px}
+  .brand b{color:var(--cyan)}
+  .card{background:linear-gradient(180deg,var(--glass),rgba(5,11,20,.72));
+    border:1px solid var(--line);border-radius:18px;padding:14px;
+    backdrop-filter:blur(14px) saturate(1.15);-webkit-backdrop-filter:blur(14px) saturate(1.15);
+    box-shadow:0 30px 70px -28px rgba(0,20,50,.95),inset 0 1px 0 rgba(255,255,255,.09)}
+  h1{font-size:15px;font-weight:600;margin:0 0 12px;color:#dcecff}
+  .drop{border:1px dashed rgba(120,190,255,.34);border-radius:14px;padding:14px;text-align:center;
+    color:var(--dim);font-size:13px;transition:.2s;cursor:pointer;background:rgba(255,255,255,.03)}
+  .drop.over{border-color:var(--cyan);background:rgba(99,210,255,.12);color:var(--ink)}
+  .drop strong{color:var(--cyan)}
+  .tools{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+  .tools input{flex:1;min-width:110px;background:rgba(2,6,12,.45);color:var(--ink);
+    border:1px solid rgba(120,190,255,.2);border-radius:10px;padding:9px 11px;font-size:12.5px}
+  .tools input:focus{outline:none;border-color:rgba(99,210,255,.55)}
+  .mini{font-size:12px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.09);
+    color:#dcecff;border:1px solid var(--line);font-weight:600;cursor:pointer}
+  textarea{width:100%;min-height:240px;margin-top:10px;resize:vertical;
+    background:rgba(2,6,12,.34);color:#eef7ff;border:1px solid rgba(120,190,255,.2);
+    border-radius:14px;padding:13px;font:13px/1.6 ui-monospace,SFMono-Regular,monospace;
+    tab-size:2;backdrop-filter:blur(6px);text-shadow:0 1px 2px rgba(0,0,0,.85)}
+  textarea:focus{outline:none;border-color:rgba(99,210,255,.55);background:rgba(2,6,12,.44)}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;flex-wrap:wrap}
+  .count{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
+  .switch{display:flex;align-items:center;gap:9px;font-size:12.5px;color:#d3e5f7;cursor:pointer}
+  .switch input{position:absolute;opacity:0;pointer-events:none}
+  .switch span{width:40px;height:22px;border-radius:99px;background:rgba(120,150,190,.3);
+    border:1px solid rgba(120,190,255,.24);position:relative;transition:.22s;flex:none}
+  .switch span::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;
+    border-radius:50%;background:#a7bdd6;transition:.22s}
+  .switch input:checked+span{background:linear-gradient(90deg,var(--blue),var(--cyan));border-color:transparent}
+  .switch input:checked+span::after{transform:translateX(18px);background:#fff}
+  button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 18px;cursor:pointer;
+    color:#031018;background:linear-gradient(135deg,var(--cyan),#8ee0ff);
+    box-shadow:0 12px 26px -12px rgba(99,210,255,.85);transition:.18s}
+  button:disabled{opacity:.45;box-shadow:none;cursor:not-allowed}
+  .ghost{background:rgba(255,255,255,.08);color:#dcecff;border:1px solid var(--line);box-shadow:none}
+  .tabs{display:flex;gap:6px;margin:16px 0 10px;align-items:stretch}
+  .tab{flex:1;font-size:12.5px;padding:10px;border-radius:11px;background:rgba(255,255,255,.06);
+    border:1px solid var(--line);color:var(--dim);font-weight:600;cursor:pointer;text-align:center}
+  .tab.on{background:rgba(99,210,255,.16);color:var(--cyan);border-color:rgba(99,210,255,.5)}
+  .panel{display:none;background:rgba(2,6,12,.42);border:1px solid var(--line);
+    border-radius:14px;padding:12px;max-height:330px;overflow:auto;backdrop-filter:blur(6px)}
+  .panel.on{display:block}
+  .grp{font-size:11px;letter-spacing:.16em;text-transform:uppercase;margin:10px 0 6px;font-weight:700}
+  .g-grave{color:var(--grave)}.g-mid{color:var(--mid)}.g-low{color:var(--low)}
+  .item{border-left:2px solid var(--line);padding:7px 0 7px 10px;margin-bottom:8px;font-size:12.5px}
+  .item.grave{border-color:var(--grave)}.item.mid{border-color:var(--mid)}.item.low{border-color:var(--low)}
+  .item code{display:block;color:#9fe0ff;font-size:11.5px;margin:3px 0;word-break:break-all}
+  .item .fx{color:var(--dim);font-size:11.5px}
+  .ln{color:var(--dim);font-size:11px;margin-right:6px}
+  .ok{color:var(--low);font-size:12.5px}
+  .mock{background:linear-gradient(180deg,#0b1420,#070d16);border:1px solid rgba(99,210,255,.35);
+    border-radius:12px;overflow:hidden;box-shadow:0 20px 40px -20px #000}
+  .mock .bar{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;
+    background:linear-gradient(90deg,#123a2a,#0a1420);font-size:11px;letter-spacing:.2em;color:#8dffc0}
+  .mock .body{padding:10px}
+  .mock .sec{font-size:10px;letter-spacing:.18em;color:#63d2ff;margin:8px 0 5px}
+  .mock .btn{background:#0a1119;border:1px solid #22303f;border-radius:7px;padding:8px 10px;
+    font-size:11px;color:#cfe6ff;margin-bottom:5px;display:flex;justify-content:space-between}
+  .mock .btn i{width:9px;height:9px;border-radius:2px;background:#2b3a4a;display:block}
+  #out{margin-top:14px;display:none}#out.show{display:block}
+  .field{width:100%;background:rgba(2,6,12,.55);border:1px solid var(--line);border-radius:12px;
+    padding:11px;color:#9fe0ff;font:12px/1.4 ui-monospace,monospace}
+  .lbl{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin:8px 0 4px}
+  .actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .actions button{padding:10px 14px;font-size:13px}
+  .hint{font-size:11.5px;color:var(--dim);margin-top:9px;line-height:1.6}
+  .hint code{color:#a9d8ff;word-break:break-all}
+  .sect{margin-top:20px}
+  .sect h2{font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--dim);margin:0 0 10px}
+  .lnk{display:flex;gap:8px;align-items:center;justify-content:space-between;
+    background:rgba(6,13,24,.6);border:1px solid var(--line);border-radius:12px;
+    padding:10px 12px;margin-bottom:8px;backdrop-filter:blur(8px)}
+  .lnk .m{font-size:11.5px;color:var(--dim);word-break:break-all;line-height:1.45}
+  .lnk .m b{color:#dcecff}
+  .lnk .b{display:flex;gap:6px;flex:none}
+  .lnk button{font-size:11px;padding:7px 10px;border-radius:9px}
+  .del{background:#ff6b6b;color:#1a0303;box-shadow:none}
+  footer{margin-top:24px;display:flex;justify-content:space-between;gap:10px;font-size:11.5px;color:var(--dim)}
+  footer a{color:#9ec6ea;text-decoration:none}
+  #toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,90px);z-index:80;
+    background:rgba(8,18,30,.97);border:1px solid var(--line);border-radius:11px;padding:11px 16px;
+    font-size:13px;opacity:0;transition:.28s;pointer-events:none}
+  #toast.show{transform:translate(-50%,0);opacity:1}
+  body.full{overflow:hidden}
+  body.full .card{position:fixed;inset:0;z-index:60;border-radius:0;max-height:100vh;
+    display:flex;flex-direction:column;overflow:auto;background:rgba(4,9,17,.94)}
+  body.full textarea{flex:1;min-height:0}
+  #gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:22px;
+    background:url("https://i.ibb.co/Sw1m5whW/Screenshot-20261201-233529-2.jpg") center/cover no-repeat}
+  #gate::before{content:"";position:absolute;inset:0;background:
+    radial-gradient(120% 70% at 50% 10%,rgba(60,140,220,.25),transparent 60%),
+    linear-gradient(180deg,rgba(3,7,14,.62),rgba(3,6,12,.95))}
+  #gate .box{position:relative;width:100%;max-width:340px;text-align:center;padding:22px;
+    border-radius:18px;background:rgba(7,14,26,.8);border:1px solid var(--line);
+    backdrop-filter:blur(16px);box-shadow:0 30px 80px -30px #000}
+  #gate h2{font-size:13px;letter-spacing:.34em;text-transform:uppercase;color:#dcecff;margin:0 0 6px}
+  #gate p{font-size:11.5px;color:var(--dim);margin:0 0 14px}
+  #gate input{width:100%;text-align:center;background:rgba(2,6,12,.7);color:var(--ink);
+    border:1px solid var(--line);border-radius:11px;padding:12px;font:13px ui-monospace,monospace;margin-bottom:10px}
+  #gate input:focus{outline:none;border-color:var(--cyan)}
+  #gate button{width:100%}
+  #gate .err{font-size:11.5px;color:var(--grave);height:16px;margin-top:8px}
+  #gate .go{animation:shake .32s}
+  @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="box">
+    <h2>Destroya</h2>
+    <p>Escribe la llave para entrar</p>
+    <input id="key" type="password" placeholder="llave" autocapitalize="off" spellcheck="false">
+    <button id="enter">Entrar</button>
+    <div class="err" id="gerr"></div>
+  </div>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <div class="brand"><span><b>DESTROYA</b></span><span id="stat">—</span></div>
+
+  <div class="card">
+    <h1>Script</h1>
+
+    <div class="drop" id="drop"><strong>Toca aquí</strong> para cargar un .lua<br>o suéltalo encima</div>
+    <input type="file" id="file" accept=".lua,.txt" hidden>
+
+    <div class="tools">
+      <input id="find" placeholder="buscar en el código…" autocapitalize="off" spellcheck="false">
+      <button class="mini" id="findGo">Buscar</button>
+      <button class="mini" id="lineGo">Línea</button>
+      <button class="mini" id="expand">⤢</button>
+    </div>
+
+    <textarea id="code" spellcheck="false" autocapitalize="off" placeholder="-- tu script aquí"></textarea>
+
+    <div class="row">
+      <label class="switch"><input type="checkbox" id="obf" checked><span></span> Ofuscar</label>
+      <span class="count" id="count">0 / 512 KB</span>
+    </div>
+
+    <div class="row"><button id="go" disabled>Crear enlaces</button></div>
+
+    <div class="tabs">
+      <div class="tab on" id="tabLint">Errores <span id="badge">0</span></div>
+      <div class="tab" id="tabPrev">Vista previa</div>
+      <button class="mini" id="copyErr">Copiar</button>
+    </div>
+
+    <div class="panel on" id="paneLint"><div class="ok">Pega código para analizarlo.</div></div>
+    <div class="panel" id="panePrev"><div class="ok">Pega código para ver el menú.</div></div>
+
+    <div id="out">
+      <div class="lbl">Enlace protegido (Delta)</div>
+      <input class="field" id="url" readonly>
+      <div class="lbl">Enlace para ver el ofuscado</div>
+      <input class="field" id="urlRaw" readonly>
+      <div class="actions">
+        <button id="copy">Copiar protegido</button>
+        <button class="ghost" id="copyLoad">Copiar loadstring</button>
+        <button class="ghost" id="copyRaw">Copiar ofuscado</button>
+        <button class="ghost" id="open">Abrir</button>
+      </div>
+      <div class="hint" id="load"></div>
+    </div>
+  </div>
+
+  <div class="sect">
+    <h2>Enlaces subidos</h2>
+    <div id="lista"></div>
+  </div>
+
+  <footer>
+    <a href="https://discord.gg/TZn6BdUgj" target="_blank" rel="noopener">Discord</a>
+    <a href="#" id="salir">salir</a>
+  </footer>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const code=$("code"), file=$("file"), drop=$("drop"), obf=$("obf"), go=$("go"), out=$("out"),
+      url=$("url"), urlRaw=$("urlRaw"), load=$("load"), count=$("count"), toast=$("toast"),
+      find=$("find"), paneLint=$("paneLint"), panePrev=$("panePrev"), badge=$("badge"), lista=$("lista");
+
+const MAX = 512 * 1024;
+const KEY = "DestroyaKey";
+let toastT, lintT, nombre = "pegado.txt", hallazgos = [];
+
+const esc = (s) => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+function say(m){
+  toast.textContent = m;
+  toast.classList.add("show");
+  clearTimeout(toastT);
+  toastT = setTimeout(() => toast.classList.remove("show"), 2200);
+}
+
+function abrir(){
+  $("gate").style.display = "none";
+  $("app").hidden = false;
+  console.log("[destroya] sesión abierta");
+  cargarLista();
+}
+function intentar(){
+  if ($("key").value === KEY) {
+    sessionStorage.setItem("dk", "1");
+    abrir();
+  } else {
+    $("gerr").textContent = "Llave incorrecta";
+    $("gate").querySelector(".box").classList.add("go");
+    setTimeout(() => $("gate").querySelector(".box").classList.remove("go"), 340);
+    console.warn("[destroya] llave incorrecta");
+  }
+}
+$("enter").onclick = intentar;
+$("key").addEventListener("keydown", (e) => { if (e.key === "Enter") intentar(); });
+$("salir").onclick = (e) => { e.preventDefault(); sessionStorage.removeItem("dk"); location.reload(); };
+if (sessionStorage.getItem("dk") === "1") abrir();
+else $("key").focus();
+
+function sync(){
+  const n = new Blob([code.value]).size;
+  count.textContent = Math.round(n/1024) + " / 512 KB";
+  count.style.color = n > MAX ? "#ff8b8b" : "";
+  go.disabled = !code.value.trim() || n > MAX;
+}
+code.addEventListener("input", () => { sync(); clearTimeout(lintT); lintT = setTimeout(analizar, 550); });
+
+function cargar(f){
+  if (!f) return;
+  if (f.size > MAX) return say("El archivo pasa de 512 KB");
+  console.log("[destroya] archivo:", f.name, f.size, "bytes");
+  const r = new FileReader();
+  r.onerror = () => say("No se pudo leer el archivo");
+  r.onload = () => {
+    nombre = f.name;
+    code.value = String(r.result);
+    drop.textContent = f.name + " · " + Math.round(f.size/1024) + " KB";
+    sync(); analizar();
+    say("Archivo cargado en el editor");
+  };
+  r.readAsText(f);
+}
+drop.addEventListener("click", () => file.click());
+file.addEventListener("change", () => cargar(file.files[0]));
+["dragenter","dragover"].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add("over"); }));
+["dragleave","drop"].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", ev => { ev.preventDefault(); cargar(ev.dataTransfer.files[0]); });
+
+function irA(indice){
+  code.focus();
+  code.setSelectionRange(indice, indice + 1);
+  const antes = code.value.slice(0, indice).split("\n").length;
+  const lh = parseFloat(getComputedStyle(code).lineHeight) || 20;
+  code.scrollTop = Math.max(0, (antes - 4) * lh);
+}
+$("findGo").onclick = () => {
+  const q = find.value;
+  if (!q) return say("Escribe algo para buscar");
+  const i = code.value.toLowerCase().indexOf(q.toLowerCase());
+  if (i < 0) return say("Sin coincidencias");
+  irA(i);
+  say("Coincidencia en la línea " + (code.value.slice(0, i).split("\n").length));
+};
+$("lineGo").onclick = () => {
+  const n = parseInt(prompt("Número de línea:"), 10);
+  if (!n || n < 1) return;
+  const lineas = code.value.split("\n");
+  if (n > lineas.length) return say("El archivo tiene " + lineas.length + " líneas");
+  irA(lineas.slice(0, n - 1).join("\n").length + (n > 1 ? 1 : 0));
+};
+$("expand").onclick = () => {
+  document.body.classList.toggle("full");
+  $("expand").textContent = document.body.classList.contains("full") ? "⤡" : "⤢";
+};
+
+function analizar(){
+  const txt = code.value;
+  const lineas = txt.split("\n").slice(0, 4000);
+  hallazgos = [];
+  const add = (sev, n, frag, msg, fix) => hallazgos.push({ sev, n, frag: String(frag).trim().slice(0, 90), msg, fix });
+  const cuenta = (re) => (txt.match(re) || []).length;
+
+  const abre = cuenta(/[\(\{\[]/g), cierra = cuenta(/[\)\}\]]/g);
+  if (abre !== cierra) add("grave", 1, "—", "Paréntesis, corchetes o llaves desbalanceados (" + abre + " abren, " + cierra + " cierran).", "Revisa que cada ( { [ tenga su cierre. Rompe la compilación.");
+  const bloques = cuenta(/\b(function|if|for|while|do)\b/g), fines = cuenta(/\bend\b/g);
+  if (bloques > fines) add("grave", 1, "—", "Faltan " + (bloques - fines) + " `end`.", "Cada function/if/for/while necesita su `end`.");
+  if (fines > bloques) add("grave", 1, "—", "Sobran " + (fines - bloques) + " `end`.", "Elimina los `end` que no cierran nada.");
+  if (cuenta(/"/g) % 2) add("grave", 1, "—", "Comillas dobles impares: hay una cadena sin cerrar.", "Cierra la comilla o escápala con \\\".");
+
+  lineas.forEach((l, i) => {
+    const n = i + 1, t = l.trim();
+    if (!t || t.startsWith("--")) return;
+    if (/while\s+true\s+do/.test(t) && !/wait\s*\(/.test(lineas.slice(i, i + 12).join(" ")))
+      add("grave", n, t, "`while true do` sin `task.wait()` cerca: congela el hilo.", "Añade `task.wait(0.1)` dentro del bucle.");
+    if (/HttpGet\s*\(/.test(t) && !/loadstring\s*\(/.test(t))
+      add("grave", n, t, "`HttpGet` sin `loadstring`: descarga el texto pero no lo ejecuta.", "Envuelve: `loadstring(game:HttpGet(url))()`.");
+    if (/loadstring\s*\(\s*game:HttpGet/.test(t) && !/pcall/.test(lineas.slice(Math.max(0,i-2), i+3).join(" ")))
+      add("mid", n, t, "`loadstring`+`HttpGet` sin `pcall`: si la red falla, el error se ve.", "Envuélvelo en `pcall(function() ... end)`.");
+    if (/game\.Players\.LocalPlayer\.(Character|PlayerGui|Backpack)/.test(t))
+      add("grave", n, t, "Acceso encadenado a `LocalPlayer` sin `WaitForChild`: puede ser nil al cargar.", "Usa `local plr = game.Players.LocalPlayer; plr:WaitForChild(\"PlayerGui\")`.");
+    if (/game\.Players\.LocalPlayer/.test(t) && /^local\s/.test(t) && !/WaitForChild/.test(t))
+      add("mid", n, t, "`LocalPlayer` guardado sin esperar: si el script corre pronto llega nil.", "Añade `while not plr do task.wait() end`.");
+    if (/\bwait\s*\(/.test(t)) add("mid", n, t, "`wait()` está obsoleto y es impreciso.", "Cambia a `task.wait()`.");
+    if (/\bspawn\s*\(/.test(t)) add("mid", n, t, "`spawn()` está obsoleto.", "Cambia a `task.spawn()`.");
+    if (/\bdelay\s*\(/.test(t)) add("mid", n, t, "`delay()` está obsoleto.", "Cambia a `task.delay()`.");
+    if (/Instance\.new\s*\([^)]*,[^)]*\)/.test(t))
+      add("mid", n, t, "`Instance.new` con el padre como segundo argumento: más lento.", "Crea el objeto, configúralo y asigna `.Parent` al final.");
+    if (/:Connect\s*\(/.test(t) && !/=\s*\w+:Connect/.test(t) && !/^local/.test(t))
+      add("mid", n, t, "Conexión sin guardar referencia: no podrás desconectarla.", "Guarda `local c = x:Connect(...)` y usa `c:Disconnect()`.");
+    if (/Humanoid\.WalkSpeed\s*=\s*\d{3,}/.test(t))
+      add("mid", n, t, "`WalkSpeed` muy alto: atraviesas paredes o vuelas.", "Prueba entre 16 y 200 y ajusta `HipHeight`.");
+    if (/\.Parent\s*=\s*nil/.test(t) && /Destroy/.test(t))
+      add("low", n, t, "`Parent = nil` antes de `Destroy()` es redundante.", "Basta con `:Destroy()`.");
+    if (/GetService\s*\(\s*["']workspace["']/.test(t))
+      add("low", n, t, "`workspace` no es un servicio de `GetService`.", "Usa `workspace` directamente.");
+    if (/game\.Workspace/.test(t)) add("low", n, t, "`game.Workspace` es más lento.", "Usa `workspace`.");
+    if (/string\.len|table\.getn/.test(t)) add("low", n, t, "Función obsoleta.", "Usa `#`.");
+    if (/Wait\s*\(/.test(t) && !/task\.Wait/.test(t) && !/WaitForChild/.test(t))
+      add("low", n, t, "`Wait(` con mayúscula no existe.", "Es `task.wait(`.");
+    if (t.length > 320) add("low", n, t, "Línea de " + t.length + " caracteres.", "Pártela en varias líneas.");
+    if (/print\s*\(/.test(t)) add("low", n, t, "`print` de depuración.", "Quítalo en la versión final.");
+    if (/TODO|FIXME/.test(t)) add("low", n, t, "Pendiente anotado.", "Resuélvelo antes de publicar.");
+    if (/require\s*\(\s*\d+\s*\)/.test(t)) add("low", n, t, "`require` por id de asset.", "Verifica el id.");
+  });
+
+  const orden = { grave: 0, mid: 1, low: 2 };
+  hallazgos.sort((a, b) => orden[a.sev] - orden[b.sev] || a.n - b.n);
+  badge.textContent = hallazgos.length;
+  badge.style.color = hallazgos.some(h => h.sev === "grave") ? "var(--grave)" : "";
+
+  if (!txt.trim()) { paneLint.innerHTML = '<div class="ok">Pega código para analizarlo.</div>'; return; }
+  if (!hallazgos.length) { paneLint.innerHTML = '<div class="ok">Sin problemas detectados.</div>'; return; }
+
+  const nombres = { grave: "Errores graves", mid: "Errores pasables", low: "Detalles menores" };
+  let html = "";
+  for (const sev of ["grave", "mid", "low"]) {
+    const grupo = hallazgos.filter(h => h.sev === sev);
+    if (!grupo.length) continue;
+    html += '<div class="grp g-' + sev + '">' + nombres[sev] + " · " + grupo.length + "</div>";
+    for (const h of grupo)
+      html += '<div class="item ' + sev + '"><span class="ln">L' + h.n + "</span>" + esc(h.msg) +
+        "<code>" + esc(h.frag) + '</code><div class="fx">Cómo: ' + esc(h.fix) + "</div></div>";
+  }
+  paneLint.innerHTML = html;
+  console.log("[destroya] análisis:", hallazgos.length);
+}
+
+$("copyErr").onclick = async () => {
+  if (!hallazgos.length) return say("No hay errores que copiar");
+  const t = hallazgos.map(h =>
+    "[" + h.sev.toUpperCase() + "] línea " + h.n + " — " + h.msg + "\n  " + h.frag + "\n  cómo: " + h.fix
+  ).join("\n\n");
+  await navigator.clipboard.writeText("DESTROYA · informe de errores\n\n" + t);
+  say("Errores copiados");
+};
+
+function preview(){
+  const txt = code.value;
+  const titulo = (txt.match(/(?:TITULO|Title)\s*=\s*"([^"]{2,40})"/) || [])[1] || "DESTROYA HUB";
+  const botones = [...txt.matchAll(/createButton\s*\([^,]+,\s*"([^"]{1,32})"/g)].map(m => m[1]).slice(0, 9);
+  const secciones = [...txt.matchAll(/createSection\s*\([^,]+,\s*"([^"]{1,28})"/g)].map(m => m[1]).slice(0, 4);
+  if (!botones.length) { panePrev.innerHTML = '<div class="ok">No detecto botones `createButton`.</div>'; return; }
+  let html = '<div class="mock"><div class="bar"><span>' + esc(titulo) + '</span><span>×</span></div><div class="body">';
+  let k = 0;
+  for (const s of (secciones.length ? secciones : ["Funciones"])) {
+    html += '<div class="sec">' + esc(s.toUpperCase()) + "</div>";
+    for (let j = 0; j < 3 && k < botones.length; j++, k++)
+      html += '<div class="btn"><span>' + esc(botones[k]) + "</span><i></i></div>";
+  }
+  panePrev.innerHTML = html + "</div></div>";
+  console.log("[destroya] preview:", titulo, botones.length);
+}
+
+$("tabLint").onclick = () => {
+  $("tabLint").classList.add("on"); $("tabPrev").classList.remove("on");
+  paneLint.classList.add("on"); panePrev.classList.remove("on");
+};
+$("tabPrev").onclick = () => {
+  $("tabPrev").classList.add("on"); $("tabLint").classList.remove("on");
+  panePrev.classList.add("on"); paneLint.classList.remove("on");
+  preview();
+};
+
+go.addEventListener("click", async () => {
+  go.disabled = true; go.textContent = "Creando…";
+  try {
+    const r = await fetch("/api/create", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: code.value, obf: obf.checked, name: nombre }),
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "Error");
+    url.value = d.url;
+    urlRaw.value = d.raw;
+    load.innerHTML = 'En Delta: <code>loadstring(game:HttpGet("' + d.url + '"))()</code>';
+    out.classList.add("show");
+    console.log("[destroya] creado", d.url);
+    say("Enlaces creados");
+    cargarLista();
+  } catch (e) { console.error("[destroya]", e); say(e.message); }
+  finally { go.textContent = "Crear enlaces"; sync(); }
+});
+
+$("copy").onclick = async () => { await navigator.clipboard.writeText(url.value); say("Protegido copiado"); };
+$("copyRaw").onclick = async () => { await navigator.clipboard.writeText(urlRaw.value); say("Ofuscado copiado"); };
+$("copyLoad").onclick = async () => {
+  await navigator.clipboard.writeText('loadstring(game:HttpGet("' + url.value + '"))()');
+  say("Loadstring copiado");
+};
+$("open").onclick = () => window.open(url.value, "_blank");
+
+async function cargarLista(){
+  const r = await fetch("/api/list");
+  const d = await r.json();
+  $("stat").textContent = d.items.length + " enlaces";
+  lista.innerHTML = "";
+  if (!d.items.length) { lista.innerHTML = '<div class="ok">Todavía no hay nada.</div>'; return; }
+
+  for (const it of d.items){
+    const row = document.createElement("div");
+    row.className = "lnk";
+    const m = document.createElement("div");
+    m.className = "m";
+    m.innerHTML = "<b>" + esc(it.name) + "</b><br>" + Math.round(it.size/1024) + " KB · " +
+      new Date(it.created).toLocaleString() + (it.obf ? " · ofuscado" : " · sin ofuscar");
+    const b = document.createElement("div");
+    b.className = "b";
+
+    const cp = document.createElement("button");
+    cp.className = "ghost";
+    cp.textContent = "copiar";
+    cp.onclick = async () => {
+      await navigator.clipboard.writeText(location.origin + "/r/" + it.id);
+      say("Enlace copiado");
+    };
+
+    const v = document.createElement("button");
+    v.className = "ghost";
+    v.textContent = "ver";
+    v.onclick = () => window.open("/o/" + it.id, "_blank");
+
+    const del = document.createElement("button");
+    del.className = "del";
+    del.textContent = "×";
+    del.onclick = async () => {
+      if (!confirm("¿Borrar " + it.name + "?")) return;
+      await fetch("/api/paste/" + it.id, { method: "DELETE" });
+      cargarLista();
+    };
+
+    b.append(cp, v, del);
+    row.append(m, b);
+    lista.append(row);
+  }
+}
+
+sync();
+console.log("[destroya] ui cargada");
+</script>
+</body>
+</html>
