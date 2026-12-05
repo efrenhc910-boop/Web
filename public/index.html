@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Destroya — Scripts protegidos</title>
+<meta name="description" content="Hub privado de scripts para Roblox. Enlaces protegidos, acceso por Discord.">
+<link rel="icon" href="/s/x.png">
+<style>
+:root{
+  --bg:#06070b;--panel:rgba(255,255,255,.038);--line:rgba(255,255,255,.085);
+  --txt:#eef0f6;--dim:#878ca0;--acc:#ff3355;--acc2:#ff8a3d;--ok:#33d69f;--r:18px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+::selection{background:var(--acc);color:#fff}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+
+#bg{position:fixed;inset:0;z-index:-2;background:url('https://i.ibb.co/4RB7qMyG/IMG-abce0c50-ee35-4bc0-894f-a6e28e881068.jpg') center/cover;opacity:.13;animation:drift 44s ease-in-out infinite alternate}
+#veil{position:fixed;inset:0;z-index:-1;background:
+  radial-gradient(circle at 18% 8%,rgba(255,51,85,.16),transparent 55%),
+  radial-gradient(circle at 82% 78%,rgba(255,138,61,.12),transparent 55%),
+  linear-gradient(180deg,rgba(6,7,11,.55),var(--bg) 72%)}
+@keyframes drift{to{transform:scale(1.15) translate3d(-2%,-3%,0)}}
+.orb{position:fixed;border-radius:50%;filter:blur(70px);z-index:-1;pointer-events:none;opacity:.5}
+.orb.a{width:340px;height:340px;background:#ff3355;top:-90px;left:-70px;animation:fl 13s ease-in-out infinite}
+.orb.b{width:290px;height:290px;background:#7c5cff;bottom:8%;right:-80px;animation:fl 17s ease-in-out infinite reverse}
+@keyframes fl{50%{transform:translate3d(40px,-46px,0) scale(1.15)}}
+
+header{position:sticky;top:0;z-index:50;backdrop-filter:blur(18px) saturate(160%);background:rgba(6,7,11,.72);border-bottom:1px solid var(--line)}
+.nav{max-width:1100px;margin:auto;padding:14px 20px;display:flex;align-items:center;gap:14px}
+.mark{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.2em;font-size:13px}
+.mark i{width:9px;height:9px;border-radius:2px;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 0 14px rgba(255,51,85,.7);animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.nav nav{margin-left:auto;display:flex;gap:4px}
+.nav nav a,.nav nav button{padding:8px 13px;border-radius:10px;font-size:12.5px;color:var(--dim);letter-spacing:.05em;transition:.2s}
+.nav nav a:hover,.nav nav button:hover{color:var(--txt);background:var(--panel)}
+.nav .live{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ok);letter-spacing:.1em;padding:6px 10px;border:1px solid rgba(51,214,159,.3);border-radius:999px;background:rgba(51,214,159,.07)}
+.nav .live b{width:5px;height:5px;border-radius:50%;background:var(--ok);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(51,214,159,0)}}
+
+.hero{max-width:1100px;margin:auto;padding:78px 20px 56px;text-align:center}
+.tag{display:inline-flex;gap:8px;align-items:center;padding:7px 14px;border-radius:999px;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#ffb3be;border:1px solid rgba(255,51,85,.35);background:rgba(255,51,85,.09);margin-bottom:22px;animation:up .7s both}
+.tag b{width:5px;height:5px;border-radius:50%;background:var(--acc);animation:pulse 1.9s infinite}
+h1{font-size:clamp(38px,10vw,76px);line-height:.94;letter-spacing:-.045em;font-weight:850;animation:up .8s .06s both}
+h1 em{font-style:normal;background:linear-gradient(100deg,var(--acc),var(--acc2) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{max-width:520px;margin:20px auto 0;color:var(--dim);font-size:15px;line-height:1.65;animation:up .8s .14s both}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+
+.cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:30px;animation:up .8s .2s both}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:13px;font-size:13px;font-weight:650;letter-spacing:.03em;transition:.22s}
+.btn.solid{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;box-shadow:0 14px 34px rgba(255,51,85,.3)}
+.btn.solid:hover{transform:translateY(-2px);box-shadow:0 20px 44px rgba(255,51,85,.45)}
+.btn.ghost{border:1px solid var(--line);background:var(--panel);color:var(--txt)}
+.btn.ghost:hover{border-color:rgba(255,255,255,.22);transform:translateY(-2px)}
+
+.stats{display:flex;justify-content:center;gap:34px;flex-wrap:wrap;margin-top:52px;animation:up .8s .28s both}
+.stat{text-align:center}
+.stat b{display:block;font-size:26px;font-weight:800;letter-spacing:-.03em}
+.stat span{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#5d6275}
+
+section{max-width:1100px;margin:auto;padding:0 20px 90px}
+.head{display:flex;align-items:baseline;gap:12px;margin-bottom:26px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.head h2{font-size:21px;letter-spacing:-.02em}
+.head span{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#5d6275}
+
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{padding:22px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line);transition:.28s;position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 40%,rgba(255,255,255,.055),transparent 60%);transform:translateX(-120%);transition:.7s}
+.card:hover{transform:translateY(-4px);border-color:rgba(255,51,85,.3)}
+.card:hover::after{transform:translateX(120%)}
+.card h3{font-size:13.5px;margin-bottom:7px;letter-spacing:.02em}
+.card p{font-size:12.5px;color:var(--dim);line-height:1.6}
+.card .ico{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;margin-bottom:14px;background:rgba(255,51,85,.12);border:1px solid rgba(255,51,85,.25);color:var(--acc);font-size:15px}
+
+.reveal{opacity:0;transform:translateY(22px);transition:.7s cubic-bezier(.2,.9,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+.meter{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:8px 0 4px}
+.meter i{display:block;height:100%;width:0;border-radius:99px;transition:.9s cubic-bezier(.2,.9,.2,1)}
+</style>
+</head>
+<body>
+<div id="bg"></div><div id="veil"></div>
+<div class="orb a"></div><div class="orb b"></div>
+
+<header>
+  <div class="nav">
+    <a class="mark" href="#top"><i></i>DESTROYA</a>
+    <nav>
+      <a href="#top">Inicio</a>
+      <button data-go="pastes">Pastes</button>
+      <a href="https://discord.gg/TZn6BdUgj" target="_blank" rel="noopener">Discord</a>
+    </nav>
+    <span class="live"><b></b>operativo</span>
+  </div>
+</header>
