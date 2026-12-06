@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pastes · Destroya</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#050b14">
+<link rel="icon" href="/s/x.png">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div class="bg"></div><div class="veil"></div>
+<canvas id="snow"></canvas>
+<div class="scrim" id="scrim"></div>
+<div class="menu" id="menu"></div>
+<header id="hdr"></header>
+
+<main class="wrap">
+  <div class="stack" style="width:100%">
+
+    <section id="gate" class="card stack center hidden">
+      <div class="ico" style="margin:0 auto">⌸</div>
+      <h2>Sección protegida</h2>
+      <p class="sub">Introduce la clave para listar, crear y eliminar enlaces.</p>
+      <form id="form" class="stack">
+        <input id="key" type="password" placeholder="Clave de acceso" autocomplete="current-password">
+        <button class="btn solid wide" type="submit">Desbloquear</button>
+      </form>
+      <p class="msg err" id="err"></p>
+      <p class="msg">La clave se guarda sólo en esta pestaña.</p>
+    </section>
+
+    <section id="panel" class="stack hidden">
+      <div class="row" style="align-items:center">
+        <h2 style="margin-right:auto">Pastes</h2>
+        <button class="btn ghost mini" id="lock">Bloquear</button>
+      </div>
+
+      <div class="card">
+        <div class="meta" style="margin-bottom:9px"><span id="stat">—</span></div>
+        <div class="meter"><i id="bar"></i></div>
+      </div>
+
+      <div class="tabs">
+        <button id="tabNew" class="on">Crear</button>
+        <button id="tabList">Enlaces</button>
+      </div>
+
+      <div id="viewNew" class="card stack">
+        <input id="pname" placeholder="Título (opcional)">
+        <div class="drop" id="drop">
+          <input id="file" type="file" accept=".lua,.txt" hidden>
+          <b>Toca o arrastra un .lua</b><br><small>máx. 512 KB</small>
+        </div>
+        <textarea id="code" spellcheck="false" placeholder="-- pega el Lua aquí"></textarea>
+        <div class="row">
+          <button class="btn solid" id="save">Generar enlace</button>
+          <button class="btn ghost" id="analyze">Analizar</button>
+        </div>
+        <p class="msg" id="pmsg"></p>
+        <div id="out" class="stack hidden"></div>
+        <div id="report" class="rep hidden"></div>
+      </div>
+
+      <div id="viewList" class="card stack hidden">
+        <input id="q" placeholder="Filtrar por nombre o id…">
+        <div id="list" class="stack"></div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer>Destroya Hub · panel privado</footer>
+<script src="/assets/app.js"></script>
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var H = function () {
+    return { 'content-type': 'application/json', 'x-key': sessionStorage.getItem('dk') || '' };
+  };
+
+  function unlock() {
+    $('#gate').classList.add('hidden');
+    $('#panel').classList.remove('hidden');
+    load();
+  }
+  if (sessionStorage.getItem('dk')) unlock();
+  else $('#gate').classList.remove('hidden');
+
+  $('#form').onsubmit = function (e) {
+    e.preventDefault();
+    var k = $('#key').value.trim();
+    fetch('/api/unlock', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ key: k })
+    }).then(function (r) {
+      if (!r.ok) { $('#err').textContent = 'Clave incorrecta.'; return; }
+      sessionStorage.setItem('dk', k);
+      $('#err').textContent = '';
+      unlock();
+    });
+  };
+
+  $('#lock').onclick = function () {
+    sessionStorage.removeItem('dk');
+    $('#panel').classList.add('hidden');
+    $('#gate').classList.remove('hidden');
+    $('#key').value = '';
+  };
+
+  $('#tabNew').onclick = function () {
+    $('#tabNew').classList.add('on');
+    $('#tabList').classList.remove('on');
+    $('#viewNew').classList.remove('hidden');
+    $('#viewList').classList.add('hidden');
+  };
+  $('#tabList').onclick = function () {
+    $('#tabList').classList.add('on');
+    $('#tabNew').classList.remove('on');
+    $('#viewList').classList.remove('hidden');
+    $('#viewNew').classList.add('hidden');
+    load();
+  };
+
+  var drop = $('#drop'), file = $('#file');
+  drop.onclick = function () { file.click(); };
+  file.onchange = function (e) { read(e.target.files[0]); };
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); });
+  });
+  drop.addEventListener('drop', function (e) { read(e.dataTransfer.files[0]); });
+
+  function read(f) {
+    if (!f) return;
+    f.text().then(function (t) {
+      $('#code').value = t;
+      $('#pname').value = f.name.replace(/\.\w+$/, '');
+      toast('Archivo cargado');
+    });
+  }
+
+  $('#save').onclick = function () {
+    var code = $('#code').value;
+    if (!code.trim()) { $('#pmsg').textContent = 'Pega código primero.'; return; }
+    $('#pmsg').textContent = 'Empaquetando…';
+    fetch('/api/paste', {
+      method: 'POST',
+      headers: H(),
+      body: JSON.stringify({ code: code, name: $('#pname').value })
+    }).then(function (r) {
+      return r.json().then(function (j) { return { ok: r.ok, j: j }; });
+    }).then(function (res) {
+      if (!res.ok) { $('#pmsg').textContent = res.j.error || 'Error.'; return; }
+      $('#pmsg').textContent = '';
+      $('#out').classList.remove('hidden');
+      $('#out').innerHTML = '';
+      [['Acceso', res.j.r], ['Raw', res.j.o]].forEach(function (pair) {
+        var d = document.createElement('div');
+        d.className = 'item';
+        d.innerHTML = '<span class="t"><b>' + pair[0] + '</b><span>' + pair[1] + '</span></span>';
+        var b = document.createElement('button');
+        b.className = 'btn ghost mini';
+        b.textContent = 'Copiar';
+        b.onclick = function () { copy(pair[1]); };
+        d.appendChild(b);
+        $('#out').appendChild(d);
+      });
+      $('#code').value = '';
+      $('#pname').value = '';
+      load();
+    });
+  };
+
+  $('#analyze').onclick = function () {
+    var code = $('#code').value;
+    if (!code.trim()) { $('#pmsg').textContent = 'Pega código primero.'; return; }
+    $('#pmsg').textContent = 'Analizando…';
+    $('#report').classList.remove('hidden');
+    $('#report').innerHTML = '<p class="msg">Procesando…</p>';
+    fetch('/api/analyze', {
+      method: 'POST',
+      headers: H(),
+      body: JSON.stringify({ code: code })
+    }).then(function (r) {
+      return r.ok ? r.json() : null;
+    }).then(function (d) {
+      $('#pmsg').textContent = '';
+      if (!d) { $('#report').innerHTML = '<p class="msg err">No se pudo analizar.</p>'; return; }
+      draw(d);
+    });
+  };
+
+  function draw(d) {
+    var s = d.static || {}, box = $('#report');
+    box.innerHTML = '';
+    var h = s.health == null ? 0 : s.health;
+    var col = h > 75 ? 'var(--ok)' : h > 45 ? '#f2d14e' : 'var(--bad)';
+    box.insertAdjacentHTML('beforeend',
+      '<div class="g" style="border-left-color:' + col + '"><b>Salud ' + h + '/100</b>' +
+      '<span class="why">Propósito: ' + (s.purpose || []).join(', ') + ' · ' +
+      (s.counts ? s.counts.GRAVE : 0) + ' graves · ' + (s.counts ? s.counts.ALTO : 0) + ' altos</span></div>');
+    (s.findings || []).forEach(function (f) {
+      box.insertAdjacentHTML('beforeend',
+        '<div class="g ' + f.severity + '"><span class="n">L' + f.lines[0] + '</span><b>' + f.title +
+        '</b><span class="cnt">×' + f.count + '</span><span class="why">' + f.why +
+        '</span><span class="fix">' + f.fix + '</span></div>');
+    });
+    (s.perf || []).forEach(function (p) {
+      box.insertAdjacentHTML('beforeend',
+        '<div class="g MEDIO"><span class="n">L' + p.lines[0] + '</span><b>' + p.title +
+        '</b><span class="cnt">×' + p.count + '</span><span class="why">impacto ' + p.impact + '/3</span></div>');
+    });
+    if (d.ai) {
+      box.insertAdjacentHTML('beforeend', '<div class="g BAJO"><b>IA</b><span class="why">' + (d.ai.summary || '') + '</span></div>');
+      (d.ai.findings || []).forEach(function (f) {
+        box.insertAdjacentHTML('beforeend',
+          '<div class="g ' + (f.severity || 'BAJO') + '"><span class="n">L' + f.line + '</span><b>' + f.title +
+          '</b><span class="why">' + (f.why || '') + '</span><span class="fix">' + (f.fix || '') + '</span></div>');
+      });
+    } else {
+      box.insertAdjacentHTML('beforeend', '<p class="msg">IA ' + (d.aiReason || 'no disponible') + '. Sólo análisis local.</p>');
+    }
+    var btn = document.createElement('button');
+    btn.className = 'btn ghost wide';
+    btn.textContent = 'Copiar informe';
+    btn.onclick = function () { copy(box.innerText); };
+    box.appendChild(btn);
+  }
+
+  function load() {
+    fetch('/api/pastes', { headers: H() })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j) return;
+        $('#stat').textContent = j.list.length + ' enlaces · ' + kb(j.used) + ' de 200 MB';
+        $('#bar').style.width = Math.min(100, (j.used / j.cap) * 100) + '%';
+        var q = $('#q').value.toLowerCase(), box = $('#list');
+        box.innerHTML = '';
+        j.list.filter(function (p) {
+          return !q || p.name.toLowerCase().indexOf(q) > -1 || p.id.indexOf(q) > -1;
+        }).forEach(function (p) {
+          var d = document.createElement('div');
+          d.className = 'item';
+          d.innerHTML = '<span class="t"><b>' + p.name.replace(/</g, '&lt;') + '</b><span>' +
+            p.id + ' · ' + kb(p.size) + '</span></span>';
+          var v = document.createElement('button');
+          v.className = 'btn ghost mini';
+          v.textContent = 'Abrir';
+          v.onclick = function () { window.open(p.r, '_blank'); };
+          var c = document.createElement('button');
+          c.className = 'btn ghost mini';
+          c.textContent = '⧉';
+          c.onclick = function () { copy(p.o); };
+          var x = document.createElement('button');
+          x.className = 'btn bad mini';
+          x.textContent = '×';
+          x.onclick = function () {
+            if (!confirm('¿Eliminar ' + p.id + '?')) return;
+            fetch('/api/paste/' + p.id, { method: 'DELETE', headers: H() }).then(load);
+          };
+          d.append(v, c, x);
+          box.appendChild(d);
+        });
+        if (!j.list.length) box.innerHTML = '<p class="msg">Todavía no hay enlaces.</p>';
+      });
+  }
+  $('#q').oninput = load;
+})();
+</script>
+</body>
+</html>
