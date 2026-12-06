@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Subir · Destroya</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#050b14">
+<link rel="icon" href="/s/x.png">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div class="bg"></div><div class="veil"></div>
+<canvas id="snow"></canvas>
+<div class="scrim" id="scrim"></div>
+<div class="menu" id="menu"></div>
+<header id="hdr"></header>
+
+<main class="page">
+  <div class="stack">
+    <span class="tag"><i></i>publicación</span>
+    <h1>Subir y <em>ofuscar</em></h1>
+    <p class="sub">El servidor minifica y empaqueta en hexadecimal antes de escribir en disco. El original nunca queda legible.</p>
+
+    <div class="card stack">
+      <div>
+        <label class="f" for="key">Clave del panel</label>
+        <input id="key" type="password" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <div class="drop" id="drop">
+        <input id="file" type="file" accept=".lua,.txt" hidden>
+        <b>Toca para elegir o arrastra un .lua</b><br><small>máximo 512 KB</small>
+      </div>
+      <input id="pname" placeholder="Título del script (opcional)">
+      <div>
+        <label class="f" for="code">Código</label>
+        <textarea id="code" spellcheck="false" placeholder="-- pega el Lua aquí"></textarea>
+      </div>
+      <div class="row">
+        <button class="btn solid" id="save">Generar enlace</button>
+        <button class="btn ghost" id="analyze">Analizar</button>
+      </div>
+      <button class="btn ghost wide" id="clear">Limpiar</button>
+      <p class="msg" id="pmsg"></p>
+      <div id="out" class="stack hidden"></div>
+      <div id="report" class="rep hidden"></div>
+    </div>
+  </div>
+</main>
+
+<footer>Destroya Hub · publicación</footer>
+<script src="/assets/app.js"></script>
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var H = function () {
+    return { 'content-type': 'application/json', 'x-key': $('#key').value.trim() };
+  };
+
+  $('#key').value = sessionStorage.getItem('dk') || '';
+  $('#key').oninput = function () { sessionStorage.setItem('dk', $('#key').value.trim()); };
+
+  var drop = $('#drop'), file = $('#file');
+  drop.onclick = function () { file.click(); };
+  file.onchange = function (e) { read(e.target.files[0]); };
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); });
+  });
+  drop.addEventListener('drop', function (e) { read(e.dataTransfer.files[0]); });
+
+  function read(f) {
+    if (!f) return;
+    f.text().then(function (t) {
+      $('#code').value = t;
+      $('#pname').value = f.name.replace(/\.\w+$/, '');
+      toast('Archivo cargado');
+    });
+  }
+
+  $('#clear').onclick = function () {
+    $('#code').value = '';
+    $('#pname').value = '';
+    $('#out').innerHTML = '';
+    $('#out').classList.add('hidden');
+    $('#report').classList.add('hidden');
+    $('#pmsg').textContent = '';
+  };
+
+  $('#save').onclick = function () {
+    var code = $('#code').value;
+    if (!code.trim()) { $('#pmsg').textContent = 'Nada que subir.'; return; }
+    $('#pmsg').textContent = 'Empaquetando…';
+    fetch('/api/paste', {
+      method: 'POST',
+      headers: H(),
+      body: JSON.stringify({ code: code, name: $('#pname').value })
+    }).then(function (r) {
+      return r.json().then(function (j) { return { ok: r.ok, j: j }; });
+    }).then(function (res) {
+      if (!res.ok) { $('#pmsg').textContent = res.j.error || 'Error.'; return; }
+      $('#pmsg').textContent = 'Listo.';
+      $('#out').classList.remove('hidden');
+      $('#out').innerHTML = '';
+      [['Acceso', res.j.r], ['Raw', res.j.o]].forEach(function (pair) {
+        var d = document.createElement('div');
+        d.className = 'item';
+        d.innerHTML = '<span class="t"><b>' + pair[0] + '</b><span>' + pair[1] + '</span></span>';
+        var b = document.createElement('button');
+        b.className = 'btn ghost mini';
+        b.textContent = 'Copiar';
+        b.onclick = function () { copy(pair[1]); };
+        d.appendChild(b);
+        $('#out').appendChild(d);
+      });
+    });
+  };
+
+  $('#analyze').onclick = function () {
+    var code = $('#code').value;
+    if (!code.trim()) { $('#pmsg').textContent = 'Nada que analizar.'; return; }
+    $('#pmsg').textContent = 'Analizando…';
+    $('#report').classList.remove('hidden');
+    $('#report').innerHTML = '<p class="msg">Procesando…</p>';
+    fetch('/api/analyze', {
+      method: 'POST',
+      headers: H(),
+      body: JSON.stringify({ code: code })
+    }).then(function (r) {
+      return r.ok ? r.json() : null;
+    }).then(function (d) {
+      $('#pmsg').textContent = '';
+      if (!d) { $('#report').innerHTML = '<p class="msg err">Clave incorrecta o fallo del servidor.</p>'; return; }
+      draw(d);
+    });
+  };
+
+  function draw(d) {
+    var s = d.static || {}, box = $('#report');
+    box.innerHTML = '';
+    var h = s.health == null ? 0 : s.health;
+    var col = h > 75 ? 'var(--ok)' : h > 45 ? '#f2d14e' : 'var(--bad)';
+    box.insertAdjacentHTML('beforeend',
+      '<div class="g" style="border-left-color:' + col + '"><b>Salud ' + h + '/100</b>' +
+      '<span class="why">Propósito: ' + (s.purpose || []).join(', ') + ' · ' +
+      (s.counts ? s.counts.GRAVE : 0) + ' graves · ' + (s.counts ? s.counts.ALTO : 0) + ' altos</span></div>');
+    (s.findings || []).forEach(function (f) {
+      box.insertAdjacentHTML('beforeend',
+        '<div class="g ' + f.severity + '"><span class="n">L' + f.lines[0] + '</span><b>' + f.title +
+        '</b><span class="cnt">×' + f.count + '</span><span class="why">' + f.why +
+        '</span><span class="fix">' + f.fix + '</span></div>');
+    });
+    (s.perf || []).forEach(function (p) {
+      box.insertAdjacentHTML('beforeend',
+        '<div class="g MEDIO"><span class="n">L' + p.lines[0] + '</span><b>' + p.title +
+        '</b><span class="cnt">×' + p.count + '</span><span class="why">impacto ' + p.impact + '/3</span></div>');
+    });
+    if (d.ai) {
+      box.insertAdjacentHTML('beforeend', '<div class="g BAJO"><b>IA</b><span class="why">' + (d.ai.summary || '') + '</span></div>');
+      (d.ai.findings || []).forEach(function (f) {
+        box.insertAdjacentHTML('beforeend',
+          '<div class="g ' + (f.severity || 'BAJO') + '"><span class="n">L' + f.line + '</span><b>' + f.title +
+          '</b><span class="why">' + (f.why || '') + '</span><span class="fix">' + (f.fix || '') + '</span></div>');
+      });
+    } else {
+      box.insertAdjacentHTML('beforeend', '<p class="msg">IA ' + (d.aiReason || 'no disponible') + '. Sólo análisis local.</p>');
+    }
+    var btn = document.createElement('button');
+    btn.className = 'btn ghost wide';
+    btn.textContent = 'Copiar informe';
+    btn.onclick = function () { copy(box.innerText); };
+    box.appendChild(btn);
+  }
+})();
+</script>
+</body>
+</html>
