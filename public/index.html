@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Destroya — Hub privado</title>
+<meta name="description" content="Hub privado de scripts para Roblox. Enlaces protegidos, entrega controlada.">
+<meta name="theme-color" content="#050b14">
+<link rel="icon" href="/s/x.png">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div class="bg"></div><div class="veil"></div>
+<canvas id="snow"></canvas>
+<div class="scrim" id="scrim"></div>
+<div class="menu" id="menu"></div>
+<header id="hdr"></header>
+
+<main class="wrap">
+  <div class="stack">
+    <span class="tag"><i></i>hub privado</span>
+    <h1>Scripts que no<br><em>se filtran solos.</em></h1>
+    <p class="sub">Cada enlace abre una tarjeta inerte. El código se entrega sólo al executor, empaquetado en hexadecimal y sin copia legible.</p>
+
+    <div class="row">
+      <a class="btn solid" href="https://discord.gg/TZn6BdUgj" target="_blank" rel="noopener">Entrar al Discord</a>
+      <a class="btn ghost" href="/pastes">Panel</a>
+    </div>
+
+    <div class="card">
+      <div class="meta" style="margin-bottom:10px"><span>Almacenamiento</span></div>
+      <div class="meter"><i id="bar"></i></div>
+      <div class="meta" style="margin-top:9px">
+        <span><b id="cnt">—</b> pastes</span><span id="sz">—</span><span>límite 200 MB</span>
+      </div>
+    </div>
+
+    <div class="card stack">
+      <div class="row" style="align-items:center">
+        <div class="ico">◈</div>
+        <div style="flex:1">
+          <b style="font-size:13.5px">Entrega controlada</b>
+          <p class="sub" style="font-size:12px">Sin copia legible en la página</p>
+        </div>
+      </div>
+      <div class="row" style="align-items:center">
+        <div class="ico">⌘</div>
+        <div style="flex:1">
+          <b style="font-size:13.5px">Ofuscado en origen</b>
+          <p class="sub" style="font-size:12px">Se empaqueta antes de tocar el disco</p>
+        </div>
+      </div>
+      <div class="row" style="align-items:center">
+        <div class="ico">◎</div>
+        <div style="flex:1">
+          <b style="font-size:13.5px">Revisión previa</b>
+          <p class="sub" style="font-size:12px">Bloques, nil indexing y propósito</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>Destroya Hub · uso bajo tu responsabilidad</footer>
+<script src="/assets/app.js"></script>
+<script>
+(function () {
+  var k = sessionStorage.getItem('dk') || '';
+  fetch('/api/stats', { headers: { 'x-key': k } })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) {
+      if (!j) return;
+      document.getElementById('cnt').textContent = j.count;
+      document.getElementById('sz').textContent = kb(j.bytes) + ' usados';
+      document.getElementById('bar').style.width = Math.min(100, (j.bytes / j.cap) * 100) + '%';
+    })
+    .catch(function () {});
+})();
+</script>
+</body>
+</html>
